@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Digitalisasi Kearsipan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css"/>
+<style>
+:root {
+  --primary    : #0f4c81;
+  --primary-lt : #1a6fbf;
+  --accent     : #e8a020;
+  --accent-lt  : #f5c155;
+  --success    : #1a7f5a;
+  --danger     : #c0392b;
+  --sidebar-w  : 260px;
+  --sidebar-bg : #0a1628;
+  --sidebar-txt: #94a3b8;
+  --topbar-h   : 60px;
+  --body-bg    : #f0f4f8;
+  --card-bg    : #ffffff;
+  --border     : #e2e8f0;
+  --text-main  : #1e2a3a;
+  --text-muted : #64748b;
+  --radius     : 12px;
+  --shadow-sm  : 0 1px 3px rgba(0,0,0,.08);
+  --shadow-md  : 0 4px 16px rgba(0,0,0,.10);
+  --shadow-lg  : 0 12px 40px rgba(0,0,0,.15);
+  --font       : 'Plus Jakarta Sans', sans-serif;
+  --mono       : 'JetBrains Mono', monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--body-bg);color:var(--text-main);overflow-x:hidden}
+
+/* SPINNER */
+#spinner-overlay{display:none;position:fixed;inset:0;background:rgba(10,22,40,.55);z-index:9999;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+#spinner-overlay.active{display:flex}
+.spinner-box{background:#fff;border-radius:16px;padding:32px 40px;text-align:center;box-shadow:var(--shadow-lg)}
+.spinner-box .spin{width:48px;height:48px;border:4px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* TOAST */
+#toast-container{position:fixed;top:20px;right:20px;z-index:10000;display:flex;flex-direction:column;gap:10px}
+.toast-msg{min-width:280px;padding:14px 20px;border-radius:10px;color:#fff;font-size:.875rem;font-weight:600;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow-md);animation:slideIn .35s ease}
+.toast-msg.success{background:var(--success)}.toast-msg.error{background:var(--danger)}.toast-msg.info{background:var(--primary)}
+@keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* LOGIN */
+#view-login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0a1628 0%,#0f3460 50%,#0a1628 100%);position:relative;overflow:hidden}
+#view-login::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.login-card{position:relative;background:rgba(255,255,255,.97);border-radius:20px;padding:48px 44px;width:100%;max-width:420px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.login-logo{width:64px;height:64px;background:linear-gradient(135deg,var(--primary),var(--primary-lt));border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;box-shadow:0 8px 20px rgba(15,76,129,.4)}
+.login-logo i{color:#fff;font-size:28px}
+.login-title{text-align:center;margin-bottom:32px}
+.login-title h2{font-size:1.5rem;font-weight:800;color:var(--text-main)}
+.login-title p{color:var(--text-muted);font-size:.85rem;margin-top:4px}
+.form-label{font-weight:600;font-size:.85rem;color:var(--text-main);margin-bottom:6px;display:block}
+.form-control{border:2px solid var(--border);border-radius:10px;padding:10px 14px;font-size:.9rem;font-family:var(--font);width:100%;transition:border-color .2s,box-shadow .2s;background:#fff;color:var(--text-main)}
+.form-control:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(15,76,129,.12);outline:none}
+.btn-login{width:100%;background:linear-gradient(135deg,var(--primary),var(--primary-lt));border:none;border-radius:10px;padding:12px;color:#fff;font-weight:700;font-size:.95rem;cursor:pointer;transition:opacity .2s,transform .1s;margin-top:8px;font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-login:hover{opacity:.92;transform:translateY(-1px)}
+.login-badge{text-align:center;margin-top:20px;font-size:.75rem;color:var(--text-muted)}
+
+/* APP SHELL */
+#app-shell{display:none}
+
+/* SIDEBAR */
+#sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;background:var(--sidebar-bg);display:flex;flex-direction:column;z-index:1000;transition:transform .3s ease;overflow-y:auto}
+.sidebar-brand{padding:20px 20px 16px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:12px}
+.sidebar-brand .logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sidebar-brand .logo-icon i{color:#fff;font-size:18px}
+.sidebar-brand .brand-text h4{font-size:.85rem;font-weight:800;color:#fff;line-height:1.2}
+.sidebar-brand .brand-text p{font-size:.7rem;color:var(--sidebar-txt)}
+.sidebar-section{padding:20px 12px 8px;font-size:.65rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:rgba(148,163,184,.5)}
+.nav-item{list-style:none;padding:0 10px 2px}
+.nav-link-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;color:var(--sidebar-txt);text-decoration:none;font-size:.875rem;font-weight:500;transition:all .2s;cursor:pointer}
+.nav-link-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav-link-item.active{background:linear-gradient(135deg,var(--primary),var(--primary-lt));color:#fff;box-shadow:0 4px 12px rgba(15,76,129,.4)}
+.nav-link-item i{font-size:1rem;width:20px}
+.sidebar-footer{margin-top:auto;padding:16px 10px;border-top:1px solid rgba(255,255,255,.06)}
+.user-card{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.05)}
+.user-card .avatar{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent-lt));border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--sidebar-bg);font-size:.85rem;flex-shrink:0}
+.user-card .info{flex:1;min-width:0}
+.user-card .info .name{font-size:.8rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-card .info .role{font-size:.7rem;color:var(--sidebar-txt)}
+.user-card .logout-btn{background:none;border:none;color:var(--sidebar-txt);cursor:pointer;padding:4px;border-radius:6px;transition:color .2s,background .2s}
+.user-card .logout-btn:hover{color:#ef4444;background:rgba(239,68,68,.1)}
+
+/* TOPBAR */
+#topbar{position:fixed;top:0;left:var(--sidebar-w);right:0;height:var(--topbar-h);background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;z-index:999;gap:16px}
+#topbar .page-title{font-size:1rem;font-weight:700;color:var(--text-main)}
+#topbar .breadcrumb-text{font-size:.8rem;color:var(--text-muted);display:flex;align-items:center;gap:6px}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.topbar-time{font-family:var(--mono);font-size:.78rem;color:var(--text-muted);background:var(--body-bg);padding:4px 12px;border-radius:20px;border:1px solid var(--border)}
+#hamburger{display:none;background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--text-main)}
+
+/* MAIN */
+#main-content{margin-left:var(--sidebar-w);margin-top:var(--topbar-h);padding:28px;min-height:calc(100vh - var(--topbar-h))}
+.view{display:none}.view.active{display:block;animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* PAGE HEADER */
+.page-header{margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.page-header h1{font-size:1.5rem;font-weight:800;color:var(--text-main)}
+.page-header p{color:var(--text-muted);font-size:.875rem;margin-top:2px}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;margin-bottom:28px}
+.stat-card{background:var(--card-bg);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow-sm);border:1px solid var(--border);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s;cursor:default}
+.stat-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.stat-card::after{content:'';position:absolute;top:0;right:0;width:70px;height:70px;border-radius:0 12px 0 70px;opacity:.08}
+.stat-card.c1{border-top:3px solid #0f4c81}.stat-card.c1::after{background:#0f4c81}.stat-card.c1 .stat-icon{background:rgba(15,76,129,.1);color:#0f4c81}
+.stat-card.c2{border-top:3px solid #e8a020}.stat-card.c2::after{background:#e8a020}.stat-card.c2 .stat-icon{background:rgba(232,160,32,.1);color:#e8a020}
+.stat-card.c3{border-top:3px solid #1a7f5a}.stat-card.c3::after{background:#1a7f5a}.stat-card.c3 .stat-icon{background:rgba(26,127,90,.1);color:#1a7f5a}
+.stat-card.c4{border-top:3px solid #7c3aed}.stat-card.c4::after{background:#7c3aed}.stat-card.c4 .stat-icon{background:rgba(124,58,237,.1);color:#7c3aed}
+.stat-card.c5{border-top:3px solid #0891b2}.stat-card.c5::after{background:#0891b2}.stat-card.c5 .stat-icon{background:rgba(8,145,178,.1);color:#0891b2}
+.stat-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:14px}
+.stat-count{font-size:2rem;font-weight:800;line-height:1;color:var(--text-main)}
+.stat-label{font-size:.8rem;color:var(--text-muted);font-weight:500;margin-top:4px}
+
+/* PANEL */
+.panel{background:var(--card-bg);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow-sm);overflow:hidden;margin-bottom:20px}
+.panel-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.panel-header h3{font-size:.95rem;font-weight:700;color:var(--text-main);display:flex;align-items:center;gap:8px}
+.panel-body{padding:22px}
+
+/* TABS */
+.custom-tabs{display:flex;gap:4px;background:var(--body-bg);border-radius:10px;padding:4px;margin-bottom:22px;border:1px solid var(--border)}
+.custom-tab{flex:1;text-align:center;padding:9px 16px;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer;color:var(--text-muted);transition:all .2s;border:none;background:none;font-family:var(--font)}
+.custom-tab.active{background:#fff;color:var(--primary);box-shadow:var(--shadow-sm)}
+
+/* TABLE */
+.custom-table-wrap{overflow-x:auto}
+.custom-table{width:100%;border-collapse:collapse;font-size:.845rem}
+.custom-table thead tr{background:#f8fafc}
+.custom-table th{padding:12px 16px;text-align:left;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);border-bottom:1px solid var(--border);white-space:nowrap}
+.custom-table td{padding:12px 16px;border-bottom:1px solid var(--border);color:var(--text-main)}
+.custom-table tbody tr:last-child td{border-bottom:none}
+.custom-table tbody tr:hover{background:#f8fafc}
+.custom-table .no-data td{text-align:center;padding:40px;color:var(--text-muted)}
+
+/* BUTTONS */
+.btn-primary-custom{background:linear-gradient(135deg,var(--primary),var(--primary-lt));color:#fff;border:none;border-radius:8px;padding:9px 18px;font-size:.85rem;font-weight:600;cursor:pointer;transition:opacity .2s,transform .1s;display:inline-flex;align-items:center;gap:6px;font-family:var(--font)}
+.btn-primary-custom:hover{opacity:.9;transform:translateY(-1px)}
+.btn-danger-custom{background:none;border:1px solid #fecaca;color:var(--danger);border-radius:6px;padding:5px 10px;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:var(--font)}
+.btn-danger-custom:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn-link-custom{background:none;border:1px solid var(--border);color:var(--primary);border-radius:6px;padding:5px 10px;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:4px;font-family:var(--font)}
+.btn-link-custom:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* FORM */
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-size:.82rem;font-weight:600;color:var(--text-main);margin-bottom:6px}
+.form-group label span.req{color:var(--danger);margin-left:2px}
+.form-control-custom{width:100%;border:2px solid var(--border);border-radius:8px;padding:9px 12px;font-size:.875rem;font-family:var(--font);color:var(--text-main);background:#fff;transition:border-color .2s,box-shadow .2s;appearance:none}
+.form-control-custom:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(15,76,129,.1);outline:none}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.file-drop{border:2px dashed var(--border);border-radius:10px;padding:28px 20px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;position:relative}
+.file-drop:hover,.file-drop.dragover{border-color:var(--primary);background:rgba(15,76,129,.03)}
+.file-drop input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.file-drop .drop-icon{font-size:2rem;color:var(--text-muted);margin-bottom:8px}
+.file-drop .drop-text{font-size:.85rem;color:var(--text-muted)}
+.file-drop .drop-name{font-size:.82rem;color:var(--primary);font-weight:600;margin-top:8px}
+
+/* BADGE */
+.badge-cat{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700}
+.badge-cat.masuk{background:rgba(15,76,129,.1);color:var(--primary)}
+.badge-cat.keluar{background:rgba(232,160,32,.1);color:#b27a10}
+.badge-cat.undang{background:rgba(26,127,90,.1);color:var(--success)}
+.badge-cat.arsip{background:rgba(124,58,237,.1);color:#7c3aed}
+.badge-cat.spt{background:rgba(8,145,178,.1);color:#0891b2}
+
+/* SEARCH */
+.search-bar{position:relative;max-width:280px}
+.search-bar input{padding-left:36px;border-radius:8px;border:2px solid var(--border);padding-top:8px;padding-bottom:8px;font-size:.85rem;width:100%;transition:border-color .2s;font-family:var(--font)}
+.search-bar input:focus{outline:none;border-color:var(--primary)}
+.search-bar i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:.9rem}
+
+/* QUICK ACTIONS */
+.quick-actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.qa-btn{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 12px;border-radius:12px;border:2px solid var(--border);background:#fff;cursor:pointer;transition:all .2s;text-align:center;font-family:var(--font)}
+.qa-btn:hover{border-color:var(--primary);transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.qa-btn i{font-size:1.6rem}
+.qa-btn span{font-size:.8rem;font-weight:600;color:var(--text-main)}
+
+/* USER TABLE */
+.user-table-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-lt));display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:.75rem;font-weight:700}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  #sidebar{transform:translateX(-100%)}
+  #sidebar.open{transform:translateX(0)}
+  #topbar{left:0}
+  #main-content{margin-left:0}
+  #hamburger{display:block}
+  .form-row{grid-template-columns:1fr}
+  .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999}
+  .sidebar-overlay.active{display:block}
+}
+
+/* DASH GRID */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:900px){.dash-grid{grid-template-columns:1fr}}
+
+/* API STATUS */
+.api-status{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;padding:4px 12px;border-radius:20px;background:rgba(26,127,90,.1);color:var(--success)}
+.api-status.error{background:rgba(192,57,43,.1);color:var(--danger)}
+.api-status i{font-size:.6rem}
+</style>
+</head>
+<body>
+
+<div id="spinner-overlay">
+  <div class="spinner-box">
+    <div class="spin"></div>
+    <div style="font-weight:700;color:var(--text-main)" id="spinner-label">Memproses...</div>
+    <div style="font-size:.8rem;color:var(--text-muted);margin-top:4px">Mohon tunggu sebentar</div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<!-- LOGIN -->
+<div id="view-login">
+  <div class="login-card">
+    <div class="login-logo"><i class="bi bi-archive-fill"></i></div>
+    <div class="login-title">
+      <h2>Sistem Kearsipan Digital</h2>
+      <p>Masuk untuk mengelola arsip dokumen</p>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input type="text" id="login-username" class="form-control" placeholder="Masukkan username" autocomplete="username"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <div style="position:relative">
+        <input type="password" id="login-password" class="form-control" placeholder="Masukkan password" autocomplete="current-password"/>
+        <button type="button" onclick="togglePwd('login-password',this)" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);border:none;background:none;cursor:pointer;color:var(--text-muted)">
+          <i class="bi bi-eye"></i>
+        </button>
+      </div>
+    </div>
+    <button class="btn-login" onclick="doLogin()">
+      <i class="bi bi-box-arrow-in-right"></i> Masuk
+    </button>
+    <div class="login-badge"><i class="bi bi-shield-lock"></i> Akses aman &bull; Data terenkripsi</div>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="app-shell">
+  <nav id="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo-icon"><i class="bi bi-archive-fill"></i></div>
+      <div class="brand-text">
+        <h4>Kearsipan Digital</h4>
+        <p>Sistem Manajemen Arsip</p>
+      </div>
+    </div>
+    <div class="sidebar-section">Menu Utama</div>
+    <ul style="list-style:none;padding:0;margin:0">
+      <li class="nav-item"><div class="nav-link-item active" data-page="dashboard" onclick="navigateTo('dashboard')"><i class="bi bi-grid-1x2-fill"></i> Dashboard</div></li>
+      <li class="nav-item"><div class="nav-link-item" data-page="arsip" onclick="navigateTo('arsip')"><i class="bi bi-folder-fill"></i> Manajemen Arsip</div></li>
+    </ul>
+    <div class="sidebar-section">Administrasi</div>
+    <ul style="list-style:none;padding:0;margin:0">
+      <li class="nav-item"><div class="nav-link-item" data-page="surat" onclick="navigateTo('surat')"><i class="bi bi-envelope-fill"></i> Surat</div></li>
+      <li class="nav-item"><div class="nav-link-item" data-page="spt" onclick="navigateTo('spt')"><i class="bi bi-person-badge-fill"></i> SPT</div></li>
+    </ul>
+    <div class="sidebar-section">Sistem</div>
+    <ul style="list-style:none;padding:0;margin:0">
+      <li class="nav-item"><div class="nav-link-item" data-page="pengaturan" onclick="navigateTo('pengaturan')"><i class="bi bi-gear-fill"></i> Pengaturan</div></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="avatar" id="user-avatar">A</div>
+        <div class="info">
+          <div class="name" id="user-nama">Administrator</div>
+          <div class="role" id="user-role">ADMIN</div>
+        </div>
+        <button class="logout-btn" onclick="doLogout()" title="Keluar"><i class="bi bi-box-arrow-right"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <div id="topbar">
+    <button id="hamburger" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+    <div>
+      <div class="page-title" id="topbar-title">Dashboard</div>
+      <div class="breadcrumb-text"><span>Beranda</span><i class="bi bi-chevron-right" style="font-size:.65rem"></i><span id="topbar-sub">Dashboard</span></div>
+    </div>
+    <div class="topbar-right">
+      <div class="api-status" id="api-status-badge"><i class="bi bi-circle-fill"></i> Terhubung</div>
+      <div class="topbar-time" id="clock">--:--:--</div>
+    </div>
+  </div>
+
+  <main id="main-content">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="view active">
+      <div class="page-header">
+        <div><h1>Dashboard</h1><p>Ringkasan data kearsipan sistem</p></div>
+        <button class="btn-primary-custom" onclick="loadDashboard()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card c1"><div class="stat-icon"><i class="bi bi-envelope-arrow-down-fill"></i></div><div class="stat-count" id="stat-masuk">—</div><div class="stat-label">Surat Masuk</div></div>
+        <div class="stat-card c2"><div class="stat-icon"><i class="bi bi-envelope-arrow-up-fill"></i></div><div class="stat-count" id="stat-keluar">—</div><div class="stat-label">Surat Keluar</div></div>
+        <div class="stat-card c3"><div class="stat-icon"><i class="bi bi-calendar-event-fill"></i></div><div class="stat-count" id="stat-undangan">—</div><div class="stat-label">Undangan</div></div>
+        <div class="stat-card c4"><div class="stat-icon"><i class="bi bi-folder2-open"></i></div><div class="stat-count" id="stat-arsip">—</div><div class="stat-label">Arsip</div></div>
+        <div class="stat-card c5"><div class="stat-icon"><i class="bi bi-person-badge-fill"></i></div><div class="stat-count" id="stat-spt">—</div><div class="stat-label">SPT</div></div>
+      </div>
+      <div class="dash-grid">
+        <div class="panel">
+          <div class="panel-header"><h3><i class="bi bi-lightning-charge-fill" style="color:var(--accent)"></i> Aksi Cepat</h3></div>
+          <div class="panel-body">
+            <div class="quick-actions">
+              <button class="qa-btn" onclick="navigateTo('surat');setTimeout(()=>setTab('tab-masuk'),100)"><i class="bi bi-envelope-arrow-down-fill" style="color:var(--primary)"></i><span>Surat Masuk</span></button>
+              <button class="qa-btn" onclick="navigateTo('surat');setTimeout(()=>setTab('tab-keluar'),100)"><i class="bi bi-envelope-arrow-up-fill" style="color:var(--accent)"></i><span>Surat Keluar</span></button>
+              <button class="qa-btn" onclick="navigateTo('surat');setTimeout(()=>setTab('tab-undangan'),100)"><i class="bi bi-calendar-event-fill" style="color:var(--success)"></i><span>Undangan</span></button>
+              <button class="qa-btn" onclick="navigateTo('arsip')"><i class="bi bi-folder-fill" style="color:#7c3aed"></i><span>Upload Arsip</span></button>
+              <button class="qa-btn" onclick="navigateTo('spt')"><i class="bi bi-person-badge-fill" style="color:#0891b2"></i><span>Buat SPT</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h3><i class="bi bi-info-circle-fill" style="color:var(--primary)"></i> Info Sistem</h3></div>
+          <div class="panel-body">
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:.85rem"><span style="color:var(--text-muted)">Status Sistem</span><span style="color:var(--success);font-weight:700"><i class="bi bi-circle-fill" style="font-size:.5rem"></i> Online</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:.85rem"><span style="color:var(--text-muted)">Backend</span><span style="font-weight:600">Google Apps Script</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:.85rem"><span style="color:var(--text-muted)">Hosting</span><span style="font-weight:600">Vercel</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:.85rem"><span style="color:var(--text-muted)">Storage</span><span style="font-weight:600">Google Drive</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:.85rem"><span style="color:var(--text-muted)">Login sebagai</span><span style="font-weight:600" id="info-user">-</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:.85rem"><span style="color:var(--text-muted)">Tanggal</span><span style="font-weight:600" id="info-date">-</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ARSIP -->
+    <div id="page-arsip" class="view">
+      <div class="page-header">
+        <div><h1>Manajemen Arsip</h1><p>Upload dan kelola dokumen arsip</p></div>
+        <button class="btn-primary-custom" onclick="togglePanel('arsip-form-panel')"><i class="bi bi-plus-lg"></i> Upload Arsip</button>
+      </div>
+      <div class="panel" id="arsip-form-panel" style="display:none">
+        <div class="panel-header">
+          <h3><i class="bi bi-cloud-upload-fill" style="color:var(--primary)"></i> Upload Dokumen Arsip</h3>
+          <button onclick="togglePanel('arsip-form-panel')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:1.2rem"><i class="bi bi-x"></i></button>
+        </div>
+        <div class="panel-body">
+          <div class="form-row">
+            <div class="form-group"><label>Nama File / Dokumen <span class="req">*</span></label><input type="text" class="form-control-custom" id="arsip-nama" placeholder="Nama dokumen arsip"/></div>
+            <div class="form-group"><label>Kategori <span class="req">*</span></label>
+              <select class="form-control-custom" id="arsip-kategori">
+                <option value="">-- Pilih Kategori --</option>
+                <option value="DUMAS">DUMAS</option>
+                <option value="LHP">LHP (Dokumen LHP)</option>
+                <option value="MCSP KPK">MCSP KPK</option>
+                <option value="Dokumentasi">Dokumentasi Umum</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group"><label>Deskripsi</label><textarea class="form-control-custom" id="arsip-deskripsi" rows="2" placeholder="Deskripsi singkat (opsional)"></textarea></div>
+          <div class="form-group">
+            <label>File Dokumen <span class="req">*</span></label>
+            <div class="file-drop" id="arsip-drop">
+              <input type="file" id="arsip-file" onchange="handleFileSelect('arsip-file','arsip-file-info')"/>
+              <div class="drop-icon"><i class="bi bi-cloud-arrow-up"></i></div>
+              <div class="drop-text">Klik atau seret file ke sini</div>
+              <div class="drop-text" style="font-size:.75rem;margin-top:4px">PDF, DOC, DOCX, JPG, PNG (Maks. 10MB)</div>
+              <div class="drop-name" id="arsip-file-info"></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;justify-content:flex-end">
+            <button class="btn-link-custom" onclick="togglePanel('arsip-form-panel')">Batal</button>
+            <button class="btn-primary-custom" onclick="submitArsip()"><i class="bi bi-cloud-upload"></i> Upload Arsip</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <h3><i class="bi bi-table"></i> Daftar Arsip</h3>
+          <div style="display:flex;gap:10px;align-items:center">
+            <div class="search-bar"><i class="bi bi-search"></i><input type="text" placeholder="Cari arsip..." oninput="filterTable('arsip-table',this.value)"/></div>
+            <button class="btn-primary-custom" onclick="loadArsip()"><i class="bi bi-arrow-clockwise"></i></button>
+          </div>
+        </div>
+        <div class="custom-table-wrap">
+          <table class="custom-table" id="arsip-table">
+            <thead><tr><th>#</th><th>Nama File</th><th>Kategori</th><th>Folder</th><th>Deskripsi</th><th>Ukuran</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+            <tbody id="arsip-tbody"><tr class="no-data"><td colspan="8"><i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:8px"></i>Belum ada data arsip</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SURAT -->
+    <div id="page-surat" class="view">
+      <div class="page-header"><div><h1>Manajemen Surat</h1><p>Kelola surat masuk, keluar, dan undangan</p></div></div>
+      <div class="custom-tabs">
+        <button class="custom-tab active" id="tab-masuk" onclick="setTab('tab-masuk')"><i class="bi bi-envelope-arrow-down"></i> Surat Masuk</button>
+        <button class="custom-tab" id="tab-keluar" onclick="setTab('tab-keluar')"><i class="bi bi-envelope-arrow-up"></i> Surat Keluar</button>
+        <button class="custom-tab" id="tab-undangan" onclick="setTab('tab-undangan')"><i class="bi bi-calendar-event"></i> Undangan</button>
+      </div>
+
+      <!-- Masuk -->
+      <div id="content-masuk" class="tab-content">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:14px"><button class="btn-primary-custom" onclick="togglePanel('form-masuk')"><i class="bi bi-plus-lg"></i> Tambah Surat Masuk</button></div>
+        <div class="panel" id="form-masuk" style="display:none">
+          <div class="panel-header"><h3><i class="bi bi-envelope-plus-fill" style="color:var(--primary)"></i> Input Surat Masuk</h3><button onclick="togglePanel('form-masuk')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:1.2rem"><i class="bi bi-x"></i></button></div>
+          <div class="panel-body">
+            <div class="form-row">
+              <div class="form-group"><label>Nomor Surat <span class="req">*</span></label><input type="text" class="form-control-custom" id="sm-nomor" placeholder="No. surat"/></div>
+              <div class="form-group"><label>Tanggal Surat <span class="req">*</span></label><input type="date" class="form-control-custom" id="sm-tanggal"/></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Pengirim <span class="req">*</span></label><input type="text" class="form-control-custom" id="sm-pengirim" placeholder="Nama pengirim / instansi"/></div>
+              <div class="form-group"><label>Kategori</label><select class="form-control-custom" id="sm-kategori"><option value="Umum">Umum</option><option value="Rahasia">Rahasia</option><option value="Penting">Penting</option></select></div>
+            </div>
+            <div class="form-group"><label>Perihal <span class="req">*</span></label><input type="text" class="form-control-custom" id="sm-perihal" placeholder="Perihal surat"/></div>
+            <div class="form-group"><label>Catatan</label><textarea class="form-control-custom" id="sm-catatan" rows="2" placeholder="Catatan tambahan (opsional)"></textarea></div>
+            <div class="form-group">
+              <label>Lampiran</label>
+              <div class="file-drop" id="sm-drop"><input type="file" id="sm-file" onchange="handleFileSelect('sm-file','sm-file-info')"/><div class="drop-icon"><i class="bi bi-paperclip"></i></div><div class="drop-text">Upload lampiran (opsional)</div><div class="drop-name" id="sm-file-info"></div></div>
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn-link-custom" onclick="togglePanel('form-masuk')">Batal</button><button class="btn-primary-custom" onclick="submitSuratMasuk()"><i class="bi bi-save"></i> Simpan</button></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h3><i class="bi bi-envelope-arrow-down-fill" style="color:var(--primary)"></i> Daftar Surat Masuk</h3><div class="search-bar"><i class="bi bi-search"></i><input type="text" placeholder="Cari..." oninput="filterTable('table-sm',this.value)"/></div></div>
+          <div class="custom-table-wrap"><table class="custom-table" id="table-sm"><thead><tr><th>#</th><th>No. Surat</th><th>Tanggal</th><th>Pengirim</th><th>Perihal</th><th>Kategori</th><th>Lampiran</th><th>Aksi</th></tr></thead><tbody id="tbody-sm"><tr class="no-data"><td colspan="8"><i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:8px"></i>Belum ada data</td></tr></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- Keluar -->
+      <div id="content-keluar" class="tab-content" style="display:none">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:14px"><button class="btn-primary-custom" onclick="togglePanel('form-keluar')"><i class="bi bi-plus-lg"></i> Tambah Surat Keluar</button></div>
+        <div class="panel" id="form-keluar" style="display:none">
+          <div class="panel-header"><h3><i class="bi bi-envelope-plus-fill" style="color:var(--accent)"></i> Input Surat Keluar</h3><button onclick="togglePanel('form-keluar')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:1.2rem"><i class="bi bi-x"></i></button></div>
+          <div class="panel-body">
+            <div class="form-row">
+              <div class="form-group"><label>Nomor Surat <span class="req">*</span></label><input type="text" class="form-control-custom" id="sk-nomor" placeholder="No. surat"/></div>
+              <div class="form-group"><label>Tanggal Surat <span class="req">*</span></label><input type="date" class="form-control-custom" id="sk-tanggal"/></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Tujuan <span class="req">*</span></label><input type="text" class="form-control-custom" id="sk-tujuan" placeholder="Nama penerima / instansi"/></div>
+              <div class="form-group"><label>Kategori</label><select class="form-control-custom" id="sk-kategori"><option value="Umum">Umum</option><option value="Rahasia">Rahasia</option><option value="Penting">Penting</option></select></div>
+            </div>
+            <div class="form-group"><label>Perihal <span class="req">*</span></label><input type="text" class="form-control-custom" id="sk-perihal" placeholder="Perihal surat"/></div>
+            <div class="form-group"><label>Catatan</label><textarea class="form-control-custom" id="sk-catatan" rows="2" placeholder="Catatan tambahan (opsional)"></textarea></div>
+            <div class="form-group"><label>Lampiran</label><div class="file-drop" id="sk-drop"><input type="file" id="sk-file" onchange="handleFileSelect('sk-file','sk-file-info')"/><div class="drop-icon"><i class="bi bi-paperclip"></i></div><div class="drop-text">Upload lampiran (opsional)</div><div class="drop-name" id="sk-file-info"></div></div></div>
+            <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn-link-custom" onclick="togglePanel('form-keluar')">Batal</button><button class="btn-primary-custom" onclick="submitSuratKeluar()"><i class="bi bi-save"></i> Simpan</button></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h3><i class="bi bi-envelope-arrow-up-fill" style="color:var(--accent)"></i> Daftar Surat Keluar</h3><div class="search-bar"><i class="bi bi-search"></i><input type="text" placeholder="Cari..." oninput="filterTable('table-sk',this.value)"/></div></div>
+          <div class="custom-table-wrap"><table class="custom-table" id="table-sk"><thead><tr><th>#</th><th>No. Surat</th><th>Tanggal</th><th>Tujuan</th><th>Perihal</th><th>Kategori</th><th>Lampiran</th><th>Aksi</th></tr></thead><tbody id="tbody-sk"><tr class="no-data"><td colspan="8"><i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:8px"></i>Belum ada data</td></tr></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- Undangan -->
+      <div id="content-undangan" class="tab-content" style="display:none">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:14px"><button class="btn-primary-custom" onclick="togglePanel('form-undangan')"><i class="bi bi-plus-lg"></i> Tambah Undangan</button></div>
+        <div class="panel" id="form-undangan" style="display:none">
+          <div class="panel-header"><h3><i class="bi bi-calendar-plus-fill" style="color:var(--success)"></i> Input Undangan</h3><button onclick="togglePanel('form-undangan')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:1.2rem"><i class="bi bi-x"></i></button></div>
+          <div class="panel-body">
+            <div class="form-row">
+              <div class="form-group"><label>Nomor Surat <span class="req">*</span></label><input type="text" class="form-control-custom" id="ud-nomor" placeholder="No. surat undangan"/></div>
+              <div class="form-group"><label>Tanggal <span class="req">*</span></label><input type="date" class="form-control-custom" id="ud-tanggal"/></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Penyelenggara <span class="req">*</span></label><input type="text" class="form-control-custom" id="ud-penyelenggara" placeholder="Nama penyelenggara"/></div>
+              <div class="form-group"><label>Lokasi</label><input type="text" class="form-control-custom" id="ud-lokasi" placeholder="Lokasi kegiatan"/></div>
+            </div>
+            <div class="form-group"><label>Perihal <span class="req">*</span></label><input type="text" class="form-control-custom" id="ud-perihal" placeholder="Perihal undangan"/></div>
+            <div class="form-group"><label>Catatan</label><textarea class="form-control-custom" id="ud-catatan" rows="2" placeholder="Catatan tambahan (opsional)"></textarea></div>
+            <div class="form-group"><label>Lampiran</label><div class="file-drop" id="ud-drop"><input type="file" id="ud-file" onchange="handleFileSelect('ud-file','ud-file-info')"/><div class="drop-icon"><i class="bi bi-paperclip"></i></div><div class="drop-text">Upload lampiran (opsional)</div><div class="drop-name" id="ud-file-info"></div></div></div>
+            <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn-link-custom" onclick="togglePanel('form-undangan')">Batal</button><button class="btn-primary-custom" onclick="submitUndangan()"><i class="bi bi-save"></i> Simpan</button></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h3><i class="bi bi-calendar-event-fill" style="color:var(--success)"></i> Daftar Undangan</h3><div class="search-bar"><i class="bi bi-search"></i><input type="text" placeholder="Cari..." oninput="filterTable('table-ud',this.value)"/></div></div>
+          <div class="custom-table-wrap"><table class="custom-table" id="table-ud"><thead><tr><th>#</th><th>No. Surat</th><th>Tanggal</th><th>Penyelenggara</th><th>Perihal</th><th>Lokasi</th><th>Lampiran</th><th>Aksi</th></tr></thead><tbody id="tbody-ud"><tr class="no-data"><td colspan="8"><i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:8px"></i>Belum ada data</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SPT -->
+    <div id="page-spt" class="view">
+      <div class="page-header"><div><h1>Surat Perintah Tugas</h1><p>Kelola SPT pegawai</p></div><button class="btn-primary-custom" onclick="togglePanel('form-spt')"><i class="bi bi-plus-lg"></i> Buat SPT</button></div>
+      <div class="panel" id="form-spt" style="display:none">
+        <div class="panel-header"><h3><i class="bi bi-person-plus-fill" style="color:#0891b2"></i> Form SPT</h3><button onclick="togglePanel('form-spt')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:1.2rem"><i class="bi bi-x"></i></button></div>
+        <div class="panel-body">
+          <div class="form-row">
+            <div class="form-group"><label>Nomor SPT <span class="req">*</span></label><input type="text" class="form-control-custom" id="spt-nomor" placeholder="Nomor SPT"/></div>
+            <div class="form-group"><label>Nama Pegawai <span class="req">*</span></label><input type="text" class="form-control-custom" id="spt-nama" placeholder="Nama lengkap"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>NIP <span class="req">*</span></label><input type="text" class="form-control-custom" id="spt-nip" placeholder="NIP pegawai"/></div>
+            <div class="form-group"><label>Jabatan <span class="req">*</span></label><input type="text" class="form-control-custom" id="spt-jabatan" placeholder="Jabatan pegawai"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Tujuan Tugas <span class="req">*</span></label><input type="text" class="form-control-custom" id="spt-tujuan" placeholder="Kota / tempat tujuan"/></div>
+            <div class="form-group"><label>Keperluan <span class="req">*</span></label><input type="text" class="form-control-custom" id="spt-keperluan" placeholder="Keperluan tugas"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Tanggal Berangkat <span class="req">*</span></label><input type="date" class="form-control-custom" id="spt-tgl-berangkat"/></div>
+            <div class="form-group"><label>Tanggal Kembali <span class="req">*</span></label><input type="date" class="form-control-custom" id="spt-tgl-kembali"/></div>
+          </div>
+          <div class="form-group"><label>Keterangan</label><textarea class="form-control-custom" id="spt-keterangan" rows="2" placeholder="Keterangan atau catatan (opsional)"></textarea></div>
+          <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn-link-custom" onclick="togglePanel('form-spt')">Batal</button><button class="btn-primary-custom" onclick="submitSPT()"><i class="bi bi-save"></i> Simpan SPT</button></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><h3><i class="bi bi-person-badge-fill" style="color:#0891b2"></i> Daftar SPT</h3><div style="display:flex;gap:10px;align-items:center"><div class="search-bar"><i class="bi bi-search"></i><input type="text" placeholder="Cari SPT..." oninput="filterTable('table-spt',this.value)"/></div><button class="btn-primary-custom" onclick="loadSPT()"><i class="bi bi-arrow-clockwise"></i></button></div></div>
+        <div class="custom-table-wrap"><table class="custom-table" id="table-spt"><thead><tr><th>#</th><th>No. SPT</th><th>Nama</th><th>NIP</th><th>Jabatan</th><th>Tujuan</th><th>Keperluan</th><th>Tgl Berangkat</th><th>Tgl Kembali</th><th>Aksi</th></tr></thead><tbody id="tbody-spt"><tr class="no-data"><td colspan="10"><i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:8px"></i>Belum ada data SPT</td></tr></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- PENGATURAN -->
+    <div id="page-pengaturan" class="view">
+      <div class="page-header"><div><h1>Pengaturan</h1><p>Kelola akun dan konfigurasi sistem</p></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div class="panel">
+          <div class="panel-header"><h3><i class="bi bi-person-plus-fill" style="color:var(--primary)"></i> Tambah Pengguna</h3></div>
+          <div class="panel-body">
+            <div class="form-group"><label>Nama Lengkap <span class="req">*</span></label><input type="text" class="form-control-custom" id="new-nama" placeholder="Nama lengkap"/></div>
+            <div class="form-group"><label>Username <span class="req">*</span></label><input type="text" class="form-control-custom" id="new-username" placeholder="Username login"/></div>
+            <div class="form-group"><label>Password <span class="req">*</span></label><div style="position:relative"><input type="password" class="form-control-custom" id="new-password" placeholder="Password"/><button type="button" onclick="togglePwd('new-password',this)" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);border:none;background:none;cursor:pointer;color:var(--text-muted)"><i class="bi bi-eye"></i></button></div></div>
+            <div class="form-group"><label>Role</label><select class="form-control-custom" id="new-role"><option value="ADMIN">ADMIN</option></select></div>
+            <button class="btn-primary-custom" style="width:100%" onclick="submitAddUser()"><i class="bi bi-person-plus"></i> Tambah Pengguna</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h3><i class="bi bi-key-fill" style="color:var(--accent)"></i> Ganti Password</h3></div>
+          <div class="panel-body">
+            <div class="form-group"><label>Username</label><input type="text" class="form-control-custom" id="chg-username" readonly/></div>
+            <div class="form-group"><label>Password Lama <span class="req">*</span></label><input type="password" class="form-control-custom" id="chg-old" placeholder="Password saat ini"/></div>
+            <div class="form-group"><label>Password Baru <span class="req">*</span></label><input type="password" class="form-control-custom" id="chg-new" placeholder="Password baru"/></div>
+            <div class="form-group"><label>Konfirmasi <span class="req">*</span></label><input type="password" class="form-control-custom" id="chg-confirm" placeholder="Ulangi password baru"/></div>
+            <button class="btn-primary-custom" style="width:100%" onclick="submitChangePassword()"><i class="bi bi-key"></i> Ganti Password</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:20px">
+        <div class="panel-header"><h3><i class="bi bi-people-fill" style="color:var(--primary)"></i> Daftar Pengguna</h3><button class="btn-primary-custom" onclick="loadUsers()"><i class="bi bi-arrow-clockwise"></i> Refresh</button></div>
+        <div class="custom-table-wrap"><table class="custom-table" id="table-users"><thead><tr><th>#</th><th>Nama</th><th>Username</th><th>Role</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody id="tbody-users"><tr class="no-data"><td colspan="6">Memuat data...</td></tr></tbody></table></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  API CLIENT — Semua panggilan ke Vercel API Route
+//  BASE_URL otomatis deteksi (dev vs prod)
+// ══════════════════════════════════════════════════════════
+var BASE_URL = (function() {
+  var host = window.location.origin;
+  // Jika file dibuka langsung (file://), gunakan localhost:3000
+  if (host.startsWith('file://')) return 'http://localhost:3000';
+  return host;
+})();
+
+async function callAPI(action, payload) {
+  try {
+    var res = await fetch(BASE_URL + '/api/' + action, {
+      method : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body   : JSON.stringify({ action: action, payload: payload || {} })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  } catch (err) {
+    // Tandai API error
+    var badge = document.getElementById('api-status-badge');
+    if (badge) { badge.className = 'api-status error'; badge.innerHTML = '<i class="bi bi-circle-fill"></i> Offline'; }
+    throw err;
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════
+var APP = { user: null, currentPage: 'dashboard' };
+
+// ══════════════════════════════════════════════════════════
+//  SPINNER & TOAST
+// ══════════════════════════════════════════════════════════
+function showSpinner(label) {
+  document.getElementById('spinner-label').textContent = label || 'Memproses...';
+  document.getElementById('spinner-overlay').classList.add('active');
+}
+function hideSpinner() {
+  document.getElementById('spinner-overlay').classList.remove('active');
+}
+function showToast(msg, type) {
+  var icons = { success: 'check-circle-fill', error: 'x-circle-fill', info: 'info-circle-fill' };
+  var el = document.createElement('div');
+  el.className = 'toast-msg ' + (type || 'info');
+  el.innerHTML = '<i class="bi bi-' + (icons[type] || icons.info) + '"></i><span>' + esc(msg) + '</span>';
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(function() { el.remove(); }, 4500);
+}
+
+// ══════════════════════════════════════════════════════════
+//  CLOCK
+// ══════════════════════════════════════════════════════════
+function startClock() {
+  function tick() {
+    var now = new Date();
+    var el = document.getElementById('clock');
+    if (el) el.textContent = now.toLocaleTimeString('id-ID');
+    var dt = document.getElementById('info-date');
+    if (dt) dt.textContent = now.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+// ══════════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════════
+var PAGE_TITLES = { dashboard: 'Dashboard', arsip: 'Manajemen Arsip', surat: 'Manajemen Surat', spt: 'Surat Perintah Tugas', pengaturan: 'Pengaturan' };
+
+function navigateTo(page) {
+  document.querySelectorAll('.view').forEach(function(v) { v.classList.remove('active'); });
+  var target = document.getElementById('page-' + page);
+  if (target) target.classList.add('active');
+  document.querySelectorAll('.nav-link-item').forEach(function(l) { l.classList.remove('active'); });
+  var activeLink = document.querySelector('[data-page="' + page + '"]');
+  if (activeLink) activeLink.classList.add('active');
+  document.getElementById('topbar-title').textContent = PAGE_TITLES[page] || page;
+  document.getElementById('topbar-sub').textContent = PAGE_TITLES[page] || page;
+  APP.currentPage = page;
+  closeSidebar();
+  if (page === 'dashboard')  loadDashboard();
+  if (page === 'arsip')      loadArsip();
+  if (page === 'surat')      { loadSuratMasuk(); loadSuratKeluar(); loadUndangan(); }
+  if (page === 'spt')        loadSPT();
+  if (page === 'pengaturan') { loadUsers(); document.getElementById('chg-username').value = APP.user ? APP.user.username : ''; }
+}
+
+// ══════════════════════════════════════════════════════════
+//  SIDEBAR MOBILE
+// ══════════════════════════════════════════════════════════
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-overlay').classList.toggle('active');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('active');
+}
+
+// ══════════════════════════════════════════════════════════
+//  PASSWORD TOGGLE
+// ══════════════════════════════════════════════════════════
+function togglePwd(inputId, btn) {
+  var inp = document.getElementById(inputId);
+  if (inp.type === 'password') { inp.type = 'text'; btn.innerHTML = '<i class="bi bi-eye-slash"></i>'; }
+  else { inp.type = 'password'; btn.innerHTML = '<i class="bi bi-eye"></i>'; }
+}
+
+// ══════════════════════════════════════════════════════════
+//  LOGIN / LOGOUT
+// ══════════════════════════════════════════════════════════
+async function doLogin() {
+  var u = document.getElementById('login-username').value.trim();
+  var p = document.getElementById('login-password').value;
+  if (!u || !p) { showToast('Username dan password wajib diisi.', 'error'); return; }
+  showSpinner('Memverifikasi...');
+  try {
+    var res = await callAPI('login', { username: u, password: p });
+    hideSpinner();
+    if (res.success) {
+      APP.user = res.user;
+      document.getElementById('view-login').style.display = 'none';
+      document.getElementById('app-shell').style.display = 'block';
+      document.getElementById('user-nama').textContent = res.user.nama;
+      document.getElementById('user-role').textContent = res.user.role;
+      document.getElementById('user-avatar').textContent = res.user.nama.charAt(0).toUpperCase();
+      document.getElementById('info-user').textContent = res.user.nama;
+      document.getElementById('chg-username').value = res.user.username;
+      startClock();
+      navigateTo('dashboard');
+      showToast('Selamat datang, ' + res.user.nama + '!', 'success');
+    } else {
+      showToast(res.message, 'error');
+    }
+  } catch (err) {
+    hideSpinner();
+    showToast('Gagal terhubung ke server: ' + err.message, 'error');
+  }
+}
+
+function doLogout() {
+  if (!confirm('Yakin ingin keluar?')) return;
+  APP.user = null;
+  document.getElementById('app-shell').style.display = 'none';
+  document.getElementById('view-login').style.display = 'flex';
+  document.getElementById('login-username').value = '';
+  document.getElementById('login-password').value = '';
+  showToast('Berhasil keluar.', 'info');
+}
+
+// ══════════════════════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════════════════════
+async function loadDashboard() {
+  try {
+    var res = await callAPI('getDashboard', {});
+    if (res.success) {
+      animateCount('stat-masuk',   res.suratMasuk);
+      animateCount('stat-keluar',  res.suratKeluar);
+      animateCount('stat-undangan',res.undangan);
+      animateCount('stat-arsip',   res.arsip);
+      animateCount('stat-spt',     res.spt);
+    }
+  } catch (err) { /* silent */ }
+}
+
+function animateCount(id, target) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  var start = 0;
+  var step  = Math.max(1, Math.ceil(target / 30));
+  var timer = setInterval(function() {
+    start = Math.min(start + step, target);
+    el.textContent = start;
+    if (start >= target) clearInterval(timer);
+  }, 20);
+}
+
+// ══════════════════════════════════════════════════════════
+//  FILE HANDLING
+// ══════════════════════════════════════════════════════════
+function handleFileSelect(inputId, infoId) {
+  var file = document.getElementById(inputId).files[0];
+  if (!file) return;
+  document.getElementById(infoId).textContent = '📎 ' + file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)';
+}
+
+function readFileAsBase64(file) {
+  return new Promise(function(resolve, reject) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var base64 = e.target.result.split(',')[1];
+      resolve({
+        content : base64,
+        name    : file.name,
+        mimeType: file.type || 'application/octet-stream',
+        size    : (file.size / 1024).toFixed(1) + ' KB'
+      });
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  ARSIP
+// ══════════════════════════════════════════════════════════
+async function submitArsip() {
+  var nama     = document.getElementById('arsip-nama').value.trim();
+  var kategori = document.getElementById('arsip-kategori').value;
+  var deskripsi= document.getElementById('arsip-deskripsi').value.trim();
+  var fileEl   = document.getElementById('arsip-file');
+  if (!nama)     { showToast('Nama file wajib diisi.', 'error'); return; }
+  if (!kategori) { showToast('Kategori wajib dipilih.', 'error'); return; }
+  if (!fileEl.files[0]) { showToast('File wajib diunggah.', 'error'); return; }
+  showSpinner('Mengunggah arsip ke Google Drive...');
+  try {
+    var fd  = await readFileAsBase64(fileEl.files[0]);
+    var res = await callAPI('saveArsip', { data: { namaFile: nama, kategori: kategori, deskripsi: deskripsi }, fileData: fd });
+    hideSpinner();
+    if (res.success) {
+      showToast(res.message, 'success');
+      resetFields(['arsip-nama','arsip-deskripsi']);
+      document.getElementById('arsip-kategori').value = '';
+      fileEl.value = '';
+      document.getElementById('arsip-file-info').textContent = '';
+      togglePanel('arsip-form-panel');
+      loadArsip();
+    } else showToast(res.message, 'error');
+  } catch (err) { hideSpinner(); showToast('Error: ' + err.message, 'error'); }
+}
+
+async function loadArsip() {
+  try {
+    var res = await callAPI('getArsip', {});
+    var tbody = document.getElementById('arsip-tbody');
+    if (!res.success || !res.data.length) {
+      tbody.innerHTML = '<tr class="no-data"><td colspan="8"><i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:8px"></i>Belum ada data arsip</td></tr>'; return;
+    }
+    tbody.innerHTML = res.data.map(function(d, i) {
+      return '<tr><td>' + (i+1) + '</td><td><strong>' + esc(d['Nama File']) + '</strong></td><td><span class="badge-cat arsip">' + esc(d['Kategori']) + '</span></td><td>' + esc(d['Folder']) + '</td><td>' + esc(d['Deskripsi']) + '</td><td>' + esc(d['Ukuran']) + '</td><td>' + fmtDate(d['CreatedAt']) + '</td><td style="display:flex;gap:6px">' + (d['File URL'] ? '<a href="' + d['File URL'] + '" target="_blank" class="btn-link-custom"><i class="bi bi-eye"></i> Lihat</a>' : '') + '<button class="btn-danger-custom" onclick="deleteItem(\'deleteArsip\',\'' + d['ID'] + '\',loadArsip)"><i class="bi bi-trash"></i></button></td></tr>';
+    }).join('');
+  } catch (err) { showToast('Gagal memuat arsip: ' + err.message, 'error'); }
+}
+
+// ══════════════════════════════════════════════════════════
+//  SURAT MASUK
+// ══════════════════════════════════════════════════════════
+async function submitSuratMasuk() {
+  var data = { nomorSurat: v('sm-nomor'), tanggal: v('sm-tanggal'), pengirim: v('sm-pengirim'), perihal: v('sm-perihal'), kategori: v('sm-kategori'), catatan: v('sm-catatan') };
+  if (!data.nomorSurat || !data.tanggal || !data.pengirim || !data.perihal) { showToast('Lengkapi field yang wajib diisi.', 'error'); return; }
+  showSpinner('Menyimpan surat masuk...');
+  try {
+    var fileEl = document.getElementById('sm-file');
+    var fd = fileEl.files[0] ? await readFileAsBase64(fileEl.files[0]) : null;
+    var res = await callAPI('saveSuratMasuk', { data: data, fileData: fd });
+    hideSpinner();
+    if (res.success) {
+      showToast(res.message, 'success');
+      resetFields(['sm-nomor','sm-tanggal','sm-pengirim','sm-perihal','sm-catatan']);
+      fileEl.value = ''; document.getElementById('sm-file-info').textContent = '';
+      togglePanel('form-masuk'); loadSuratMasuk();
+    } else showToast(res.message, 'error');
+  } catch (err) { hideSpinner(); showToast('Error: ' + err.message, 'error'); }
+}
+
+async function loadSuratMasuk() {
+  try {
+    var res = await callAPI('getSuratMasuk', {});
+    renderSuratTable('tbody-sm', res, ['Nomor Surat','Tanggal','Pengirim','Perihal','Kategori'], 'masuk', 'deleteSuratMasuk', loadSuratMasuk);
+  } catch (err) { /* silent */ }
+}
+
+// ══════════════════════════════════════════════════════════
+//  SURAT KELUAR
+// ══════════════════════════════════════════════════════════
+async function submitSuratKeluar() {
+  var data = { nomorSurat: v('sk-nomor'), tanggal: v('sk-tanggal'), tujuan: v('sk-tujuan'), perihal: v('sk-perihal'), kategori: v('sk-kategori'), catatan: v('sk-catatan') };
+  if (!data.nomorSurat || !data.tanggal || !data.tujuan || !data.perihal) { showToast('Lengkapi field yang wajib diisi.', 'error'); return; }
+  showSpinner('Menyimpan surat keluar...');
+  try {
+    var fileEl = document.getElementById('sk-file');
+    var fd = fileEl.files[0] ? await readFileAsBase64(fileEl.files[0]) : null;
+    var res = await callAPI('saveSuratKeluar', { data: data, fileData: fd });
+    hideSpinner();
+    if (res.success) {
+      showToast(res.message, 'success');
+      resetFields(['sk-nomor','sk-tanggal','sk-tujuan','sk-perihal','sk-catatan']);
+      fileEl.value = ''; document.getElementById('sk-file-info').textContent = '';
+      togglePanel('form-keluar'); loadSuratKeluar();
+    } else showToast(res.message, 'error');
+  } catch (err) { hideSpinner(); showToast('Error: ' + err.message, 'error'); }
+}
+
+async function loadSuratKeluar() {
+  try {
+    var res = await callAPI('getSuratKeluar', {});
+    renderSuratTable('tbody-sk', res, ['Nomor Surat','Tanggal','Tujuan','Perihal','Kategori'], 'keluar', 'deleteSuratKeluar', loadSuratKeluar);
+  } catch (err) { /* silent */ }
+}
+
+// ══════════════════════════════════════════════════════════
+//  UNDANGAN
+// ══════════════════════════════════════════════════════════
+async function submitUndangan() {
+  var data = { nomorSurat: v('ud-nomor'), tanggal: v('ud-tanggal'), penyelenggara: v('ud-penyelenggara'), perihal: v('ud-perihal'), lokasi: v('ud-lokasi'), catatan: v('ud-catatan') };
+  if (!data.nomorSurat || !data.tanggal || !data.penyelenggara || !data.perihal) { showToast('Lengkapi field yang wajib diisi.', 'error'); return; }
+  showSpinner('Menyimpan undangan...');
+  try {
+    var fileEl = document.getElementById('ud-file');
+    var fd = fileEl.files[0] ? await readFileAsBase64(fileEl.files[0]) : null;
+    var res = await callAPI('saveUndangan', { data: data, fileData: fd });
+    hideSpinner();
+    if (res.success) {
+      showToast(res.message, 'success');
+      resetFields(['ud-nomor','ud-tanggal','ud-penyelenggara','ud-perihal','ud-lokasi','ud-catatan']);
+      fileEl.value = ''; document.getElementById('ud-file-info').textContent = '';
+      togglePanel('form-undangan'); loadUndangan();
+    } else showToast(res.message, 'error');
+  } catch (err) { hideSpinner(); showToast('Error: ' + err.message, 'error'); }
+}
+
+async function loadUndangan() {
+  try {
+    var res = await callAPI('getUndangan', {});
+    renderSuratTable('tbody-ud', res, ['Nomor Surat','Tanggal','Penyelenggara','Perihal','Lokasi'], 'undang', 'deleteUndangan', loadUndangan);
+  } catch (err) { /* silent */ }
+}
+
+// ══════════════════════════════════════════════════════════
+//  RENDER SURAT TABLE
+// ══════════════════════════════════════════════════════════
+function renderSuratTable(tbodyId, res, cols, badgeClass, deleteAction, reloadFn) {
+  var tbody    = document.getElementById(tbodyId);
+  var colCount = cols.length + 3;
+  if (!res.success || !res.data.length) {
+    tbody.innerHTML = '<tr class="no-data"><td colspan="' + colCount + '"><i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:8px"></i>Belum ada data</td></tr>'; return;
+  }
+  tbody.innerHTML = res.data.map(function(d, i) {
+    var cells = cols.map(function(col) {
+      var val = d[col] || '-';
+      if (col === 'Kategori') return '<td><span class="badge-cat ' + badgeClass + '">' + esc(val) + '</span></td>';
+      if (col === 'Tanggal')  return '<td>' + fmtDate(val) + '</td>';
+      return '<td>' + esc(val) + '</td>';
+    }).join('');
+    var lampiran = d['File URL'] ? '<a href="' + d['File URL'] + '" target="_blank" class="btn-link-custom"><i class="bi bi-file-earmark"></i> Lihat</a>' : '<span style="color:var(--text-muted);font-size:.78rem">-</span>';
+    return '<tr><td>' + (i+1) + '</td>' + cells + '<td>' + lampiran + '</td><td><button class="btn-danger-custom" onclick="deleteItem(\'' + deleteAction + '\',\'' + d['ID'] + '\',' + reloadFn.name + ')"><i class="bi bi-trash"></i></button></td></tr>';
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════
+//  SPT
+// ══════════════════════════════════════════════════════════
+async function submitSPT() {
+  var data = { nomorSpt: v('spt-nomor'), nama: v('spt-nama'), nip: v('spt-nip'), jabatan: v('spt-jabatan'), tujuan: v('spt-tujuan'), keperluan: v('spt-keperluan'), tglBerangkat: v('spt-tgl-berangkat'), tglKembali: v('spt-tgl-kembali'), keterangan: v('spt-keterangan') };
+  if (!data.nomorSpt||!data.nama||!data.nip||!data.jabatan||!data.tujuan||!data.keperluan||!data.tglBerangkat||!data.tglKembali) { showToast('Lengkapi semua field yang wajib diisi.', 'error'); return; }
+  showSpinner('Menyimpan SPT...');
+  try {
+    var res = await callAPI('saveSPT', { data: data });
+    hideSpinner();
+    if (res.success) { showToast(res.message, 'success'); resetFields(['spt-nomor','spt-nama','spt-nip','spt-jabatan','spt-tujuan','spt-keperluan','spt-tgl-berangkat','spt-tgl-kembali','spt-keterangan']); togglePanel('form-spt'); loadSPT(); }
+    else showToast(res.message, 'error');
+  } catch (err) { hideSpinner(); showToast('Error: ' + err.message, 'error'); }
+}
+
+async function loadSPT() {
+  try {
+    var res = await callAPI('getSPT', {});
+    var tbody = document.getElementById('tbody-spt');
+    if (!res.success || !res.data.length) { tbody.innerHTML = '<tr class="no-data"><td colspan="10"><i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:8px"></i>Belum ada data SPT</td></tr>'; return; }
+    tbody.innerHTML = res.data.map(function(d, i) {
+      return '<tr><td>'+(i+1)+'</td><td><strong>'+esc(d['Nomor SPT'])+'</strong></td><td>'+esc(d['Nama'])+'</td><td><span style="font-family:var(--mono);font-size:.78rem">'+esc(d['NIP'])+'</span></td><td>'+esc(d['Jabatan'])+'</td><td>'+esc(d['Tujuan'])+'</td><td>'+esc(d['Keperluan'])+'</td><td>'+fmtDate(d['Tanggal Berangkat'])+'</td><td>'+fmtDate(d['Tanggal Kembali'])+'</td><td><button class="btn-danger-custom" onclick="deleteItem(\'deleteSPT\',\''+d['ID']+'\',loadSPT)"><i class="bi bi-trash"></i></button></td></tr>';
+    }).join('');
+  } catch (err) { /* silent */ }
+}
+
+// ══════════════════════════════════════════════════════════
+//  PENGATURAN
+// ══════════════════════════════════════════════════════════
+async function submitAddUser() {
+  var data = { nama: v('new-nama'), username: v('new-username'), password: document.getElementById('new-password').value, role: v('new-role') };
+  if (!data.nama||!data.username||!data.password) { showToast('Semua field wajib diisi.', 'error'); return; }
+  showSpinner('Menambahkan pengguna...');
+  try {
+    var res = await callAPI('addUser', { data: data });
+    hideSpinner();
+    if (res.success) { showToast(res.message, 'success'); resetFields(['new-nama','new-username','new-password']); loadUsers(); }
+    else showToast(res.message, 'error');
+  } catch (err) { hideSpinner(); showToast('Error: ' + err.message, 'error'); }
+}
+
+async function submitChangePassword() {
+  var u  = v('chg-username');
+  var ow = document.getElementById('chg-old').value;
+  var nw = document.getElementById('chg-new').value;
+  var cf = document.getElementById('chg-confirm').value;
+  if (!ow||!nw||!cf) { showToast('Semua field wajib diisi.', 'error'); return; }
+  if (nw !== cf)      { showToast('Password baru tidak cocok.', 'error'); return; }
+  if (nw.length < 6)  { showToast('Password baru minimal 6 karakter.', 'error'); return; }
+  showSpinner('Mengubah password...');
+  try {
+    var res = await callAPI('changePassword', { username: u, oldPassword: ow, newPassword: nw });
+    hideSpinner();
+    if (res.success) { showToast(res.message, 'success'); resetFields(['chg-old','chg-new','chg-confirm']); }
+    else showToast(res.message, 'error');
+  } catch (err) { hideSpinner(); showToast('Error: ' + err.message, 'error'); }
+}
+
+async function loadUsers() {
+  try {
+    var res = await callAPI('getUsers', {});
+    var tbody = document.getElementById('tbody-users');
+    if (!res.success||!res.data.length) { tbody.innerHTML = '<tr class="no-data"><td colspan="6">Tidak ada pengguna.</td></tr>'; return; }
+    tbody.innerHTML = res.data.map(function(d, i) {
+      var isCurrent = APP.user && d.username === APP.user.username;
+      return '<tr><td>'+(i+1)+'</td><td><div style="display:flex;align-items:center;gap:10px"><div class="user-table-avatar">'+d.nama.charAt(0).toUpperCase()+'</div>'+esc(d.nama)+'</div></td><td><span style="font-family:var(--mono);font-size:.82rem">'+esc(d.username)+'</span></td><td><span class="badge-cat masuk">'+esc(d.role)+'</span></td><td>'+fmtDate(d.created)+'</td><td>'+(isCurrent?'<span style="font-size:.78rem;color:var(--text-muted)">Akun aktif</span>':'<button class="btn-danger-custom" onclick="deleteItem(\'deleteUser\',\''+d.id+'\',loadUsers)"><i class="bi bi-person-x"></i> Hapus</button>')+'</td></tr>';
+    }).join('');
+  } catch (err) { /* silent */ }
+}
+
+// ══════════════════════════════════════════════════════════
+//  DELETE GENERIC
+// ══════════════════════════════════════════════════════════
+async function deleteItem(action, id, reloadFn) {
+  if (!confirm('Yakin ingin menghapus data ini?')) return;
+  showSpinner('Menghapus data...');
+  try {
+    var res = await callAPI(action, { id: id });
+    hideSpinner();
+    if (res.success) { showToast(res.message, 'success'); if (reloadFn) reloadFn(); }
+    else showToast(res.message, 'error');
+  } catch (err) { hideSpinner(); showToast('Error: ' + err.message, 'error'); }
+}
+
+// ══════════════════════════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════════════════════════
+function setTab(tabId) {
+  document.querySelectorAll('.custom-tab').forEach(function(t) { t.classList.remove('active'); });
+  document.querySelectorAll('.tab-content').forEach(function(c) { c.style.display = 'none'; });
+  var tabMap = { 'tab-masuk': 'content-masuk', 'tab-keluar': 'content-keluar', 'tab-undangan': 'content-undangan' };
+  document.getElementById(tabId).classList.add('active');
+  var content = tabMap[tabId];
+  if (content) document.getElementById(content).style.display = 'block';
+}
+
+// ══════════════════════════════════════════════════════════
+//  TOGGLE PANEL
+// ══════════════════════════════════════════════════════════
+function togglePanel(id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+// ══════════════════════════════════════════════════════════
+//  TABLE FILTER
+// ══════════════════════════════════════════════════════════
+function filterTable(tableId, query) {
+  var q = query.toLowerCase();
+  document.querySelectorAll('#' + tableId + ' tbody tr:not(.no-data)').forEach(function(row) {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════════════════
+function esc(str) {
+  if (!str) return '-';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function fmtDate(val) {
+  if (!val || val === '-') return '-';
+  try { var d = new Date(val); if (isNaN(d)) return String(val); return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }); } catch(e) { return String(val); }
+}
+function v(id) {
+  var el = document.getElementById(id);
+  return el ? el.value.trim() : '';
+}
+function resetFields(ids) {
+  ids.forEach(function(id) { var el = document.getElementById(id); if (el) el.value = ''; });
+}
+
+// ══════════════════════════════════════════════════════════
+//  DRAG & DROP
+// ══════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', function() {
+  // Enter to login
+  ['login-username','login-password'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('keydown', function(e) { if (e.key === 'Enter') doLogin(); });
+  });
+
+  // Drag & drop file zones
+  document.querySelectorAll('.file-drop').forEach(function(zone) {
+    zone.addEventListener('dragover', function(e) { e.preventDefault(); zone.classList.add('dragover'); });
+    zone.addEventListener('dragleave', function() { zone.classList.remove('dragover'); });
+    zone.addEventListener('drop', function(e) {
+      e.preventDefault();
+      zone.classList.remove('dragover');
+      var fileInput = zone.querySelector('input[type="file"]');
+      var infoEl    = zone.querySelector('.drop-name');
+      if (fileInput && e.dataTransfer.files[0]) {
+        var dt = new DataTransfer();
+        dt.items.add(e.dataTransfer.files[0]);
+        fileInput.files = dt.files;
+        var f = e.dataTransfer.files[0];
+        if (infoEl) infoEl.textContent = '📎 ' + f.name + ' (' + (f.size/1024).toFixed(1) + ' KB)';
+      }
+    });
+  });
+});
+</script>
+</body>
+</html>

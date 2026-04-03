@@ -1,0 +1,19 @@
+{
+  "name": "kearsipan-digital",
+  "version": "2.0.0",
+  "description": "Sistem Digitalisasi Kearsipan — Frontend Vercel + Backend Google Apps Script",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "14.2.3",
+    "react": "^18",
+    "react-dom": "^18"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
